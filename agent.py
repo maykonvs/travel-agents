@@ -1,3 +1,4 @@
+from langchain_core._api.deprecation import LangChainPendingDeprecationWarning
 from vertexai.agent_engines import LangchainAgent
 
 from tools import save_lead_data
@@ -21,7 +22,14 @@ def langgraph_builder(model, *, system_instruction, tools, **kwargs):
     Construtor que define a lógica do agente usando LangGraph.
     As importações devem estar dentro da função para correta serialização no Vertex AI.
     """
-    from langchain.agents import create_agent
+    import warnings
+
+    # Remove warning de depreciação do allowed_objects no create_agent,
+    # que não tem como tratarmos no código
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=LangChainPendingDeprecationWarning)
+        
+        from langchain.agents import create_agent
     
     agent_graph = create_agent(
         model, 
