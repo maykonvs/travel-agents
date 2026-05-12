@@ -17,12 +17,12 @@ def main():
         try:
             # O agent.query envia o texto e retorna a resposta estruturada [1, 2]
             resposta = agent.query(
-                input=pergunta_usuario,
+                input={"messages": [{"role": "user", "content": pergunta_usuario}]},
                 config={"configurable": {"session_id": "sessao-viagem-001"}},
             )
             
             # Exibe o conteúdo da resposta do agente
-            print("Agente: ", agent_output_to_str(resposta.get('output', None)))
+            print("Agente: ", agent_output_to_str(resposta['messages'][-1]['kwargs']['content']))
             
         except Exception as e:
             print("Erro na consulta: ", e)

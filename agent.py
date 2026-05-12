@@ -1,7 +1,5 @@
 from vertexai.agent_engines import LangchainAgent
 
-from safe_chat_message_history import SafeChatMessageHistory
-
 from tools import save_lead_data
 
 
@@ -18,16 +16,23 @@ Não peça tudo de uma vez. Seja conversacional.
 Assim que tiver todas as informações, use a ferramenta 'save_lead_data'.
 """
 
-history_store = {}
-
-def get_session_history(session_id: str):
-    if session_id not in history_store:
-        history_store[session_id] = SafeChatMessageHistory()
-    return history_store[session_id]
+def langgraph_builder(model, *, system_instruction, tools, **kwargs):
+    """
+    Construtor que define a lógica do agente usando LangGraph.
+    As importações devem estar dentro da função para correta serialização no Vertex AI.
+    """
+    from langchain.agents import create_agent
+    
+    agent_graph = create_agent(
+        model, 
+        tools=tools, 
+        system_prompt=system_instruction
+    )
+    return agent_graph
 
 agent = LangchainAgent(
     model="gemini-2.5-flash",
     system_instruction=sell_instructions,
     tools=[save_lead_data],
-    chat_history=get_session_history,
+    runnable_builder=langgraph_builder
 )
