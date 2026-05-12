@@ -1,4 +1,5 @@
 from agent import agent
+from utils import agent_output_to_str
 
 def main():
     print("--- Bem-vindo à Destinos Incríveis! (Digite 'sair' para encerrar) ---")
@@ -15,13 +16,16 @@ def main():
 
         try:
             # O agent.query envia o texto e retorna a resposta estruturada [1, 2]
-            resposta = agent.query(input=pergunta_usuario)
+            resposta = agent.query(
+                input=pergunta_usuario,
+                config={"configurable": {"session_id": "sessao-viagem-001"}},
+            )
             
             # Exibe o conteúdo da resposta do agente
-            print(f"Agente: {resposta['output']}")
+            print("Agente: ", agent_output_to_str(resposta.get('output', None)))
             
         except Exception as e:
-            print(f"Erro na consulta: {e}")
+            print("Erro na consulta: ", e)
 
 
 if __name__ == "__main__":
